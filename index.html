@@ -7,9 +7,21 @@
 
 <div id="login"><div class="card">
  <h1>☕ Warkop AR</h1>
- <label style="margin-top:12px;display:block">Username</label><input id="lu" autocomplete="username">
- <label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
- <button class="btn" onclick="doLogin()">Masuk</button>
+ <div id="lf">
+  <label style="margin-top:12px;display:block">Username</label><input id="lu" autocomplete="username">
+  <label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+  <button class="btn" onclick="doLogin()">Masuk</button>
+  <p style="text-align:center;margin:12px 0 0"><button class="lnk" onclick="showForgot(true)">Lupa password?</button></p>
+ </div>
+ <div id="ff" style="display:none">
+  <h2 style="margin-top:14px">Lupa Password</h2>
+  <p class="hint" style="margin:0 0 8px">Masukkan username, lalu buat password baru.</p>
+  <label>Username</label><input id="fu" autocomplete="username">
+  <label>Password baru (minimal 6 karakter)</label><input id="fp" type="password" autocomplete="new-password">
+  <label>Ulangi password baru</label><input id="fp2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')fSave()">
+  <button class="btn" onclick="fSave()">Simpan Password Baru</button>
+  <p style="text-align:center;margin:12px 0 0"><button class="lnk" onclick="showForgot(false)">← Kembali ke login</button></p>
+ </div>
 </div></div>
 
 <div class="wrap" id="app" style="display:none">
@@ -43,7 +55,7 @@
  </div>
  <div class="three" style="margin-top:12px">
   <div class="card"><h2>Kategori</h2><div id="ktl"></div><input id="kt_n" placeholder="Nama kategori baru" style="margin-top:8px"><button class="btn" onclick="addK()">Tambah Kategori</button></div>
-  <div class="card"><h2>Stok Minimum Barang</h2><div class="tw"><table id="mintb"></table></div></div>
+  <div class="card"><h2>Data Barang: Satuan dan Stok Minimum</h2><div class="tw"><table id="mintb"></table></div></div>
  </div>
 </section>
 
@@ -52,7 +64,7 @@
  <div class="three" id="stokForms" style="margin-top:12px">
   <div class="card"><h2>Barang Masuk</h2><label>Barang</label><select id="in_b"></select><label>Jumlah</label><input id="in_q" type="number" min="0"><label>Total harga beli (Rp, opsional)</label><input id="in_h" type="number"><label>Pemasok</label><input id="in_s"><button class="btn" onclick="doIn()">Catat Barang Masuk</button></div>
   <div class="card"><h2>Barang Keluar (manual)</h2><label>Barang</label><select id="out_b"></select><label>Jumlah</label><input id="out_q" type="number" min="0"><label>Alasan</label><select id="out_k"><option>Rusak</option><option>Kedaluwarsa</option><option>Pemakaian lain</option></select><button class="btn" onclick="doOut()">Catat Barang Keluar</button></div>
-  <div class="card"><h2>Tambah Barang Baru</h2><label>Nama</label><input id="nb_n"><label>Satuan (gram, ml, bungkus…)</label><input id="nb_s"><label>Stok awal</label><input id="nb_q" type="number"><label>Batas minimum</label><input id="nb_m" type="number"><button class="btn" onclick="addB()">Tambah Barang</button></div>
+  <div class="card"><h2>Tambah Barang Baru</h2><label>Nama</label><input id="nb_n"><label>Satuan (nama satuan saja, mis. gram)</label><input id="nb_s" placeholder="gram"><label>Stok awal</label><input id="nb_q" type="number"><label>Batas minimum</label><input id="nb_m" type="number"><button class="btn" onclick="addB()">Tambah Barang</button></div>
  </div>
  <div class="card" style="margin-top:12px"><h2>Riwayat Stok</h2><div class="tw"><table id="mut"></table></div></div>
 </section>
@@ -66,11 +78,19 @@
    <button class="btn sm" onclick="printLap()">Cetak / Simpan PDF</button></div></div>
  <p id="lper" style="color:var(--mut);margin:6px 0 0"></p>
  <div class="stats" id="stats"></div>
- <div class="two"><div class="card"><h2>Grafik Penjualan</h2><div class="chart" id="chart"></div></div>
+ <div class="two"><div class="card"><div class="row" style="align-items:flex-start;flex-wrap:wrap"><h2 style="margin:0">Grafik Penjualan</h2><div id="chsum"></div></div><div id="chart"></div></div>
  <div class="card"><h2>Rekap Pembayaran</h2><div id="pm"></div></div></div>
- <div class="card" style="margin-top:12px"><h2>Rekap per Produk</h2><div class="tw"><table id="top"></table></div></div>
+ <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:wrap"><div><h2 style="margin:0">Rekap per Produk</h2><small id="rkn" style="color:var(--mut)"></small></div><button class="btn sm np" onclick="go('rekap')">Lihat Halaman Rekap Produk →</button></div></div>
  <div class="card" style="margin-top:12px"><h2>Daftar Transaksi</h2><div class="tw"><table id="trx"></table></div></div>
  <p class="np" style="text-align:center"><button class="btn sec sm" id="rst" onclick="reset()">Reset</button></p>
+</section>
+
+<section id="rekap">
+ <div class="row" style="flex-wrap:wrap;align-items:flex-end"><h2 style="margin:0">Rekap per Produk</h2>
+  <div class="np" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sec sm" onclick="go('laporan')">← Kembali ke Laporan</button><button class="btn sm" onclick="printRekap()">Cetak / Simpan PDF</button></div></div>
+ <p id="rper" style="color:var(--mut);margin:6px 0 0"></p>
+ <div class="stats" id="rstats"></div>
+ <div class="card"><div class="tw"><table id="rtab"></table></div></div>
 </section>
 </div>
 
